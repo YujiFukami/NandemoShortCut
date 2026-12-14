@@ -144,12 +144,66 @@ class ConfigManager:
         self.save()
         shutil.copy2(self.config_path, export_path)
 
-    def import_from_file(self, import_path, create_backup=True):
-        """外部JSONを検証して現在の設定ファイルへ読み込む"""
+    # 読み込むときに中身を見せて確認するアクション（PC 上で物を動かせる種類）
+    RISKY_ACTION_TYPES = {
+        "run_command": "コマンド実行",
+        "open_path": "ファイルを開く",
+    }
+
+    @staticmethod
+    def read_import_file(import_path):
+        """読み込む設定ファイルを開いて形を確かめ、中身を返す"""
         with open(import_path, "r", encoding="utf-8") as f:
             data = json.load(f)
-        if not isinstance(data.get("actions"), list):
+        if not isinstance(data, dict) or not isinstance(data.get("actions"), list):
             raise ValueError("actions が見つからないか、形式が正しくありません")
+        return data
+
+    @classmethod
+    def find_risky_actions(cls, data):
+        """設定の中から、実行前に確認すべきアクションを探す。
+
+        Returns:
+            list[dict]: key_display / label / type_name / detail
+        """
+        found = []
+
+        def visit(items, prefix):
+            for item in items or []:
+                if not isinstance(item, dict):
+                    continue
+                key = str(item.get("key", "")).upper()
+                key_display = f"{prefix}→{key}" if prefix else key
+                if item.get("isGroup"):
+                    visit(item.get("children"), key_display)
+                    continue
+                action_type = item.get("type")
+                params = item.get("params") if isinstance(item.get("params"), dict) else {}
+                label = str(item.get("label", ""))
+                if action_type in cls.RISKY_ACTION_TYPES:
+                    detail = params.get("command") if action_type == "run_command" else params.get("path")
+                    found.append({
+                        "key_display": key_display,
+                        "label": label,
+                        "type_name": cls.RISKY_ACTION_TYPES[action_type],
+                        "detail": str(detail or ""),
+                    })
+                elif action_type == "open_url":
+                    url = str(params.get("url", "")).strip()
+                    if url and not url.lower().startswith(("http://", "https://")):
+                        found.append({
+                            "key_display": key_display,
+                            "label": label,
+                            "type_name": "URLを開く（http/https 以外）",
+                            "detail": url,
+                        })
+
+        visit(data.get("actions"), "")
+        return found
+
+    def import_from_file(self, import_path, create_backup=True):
+        """外部JSONを検証して現在の設定ファイルへ読み込む"""
+        self.read_import_file(import_path)
 
         backup_path = None
         if create_backup and os.path.exists(self.config_path):

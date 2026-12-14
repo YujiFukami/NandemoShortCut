@@ -7,22 +7,26 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write  # Release に ZIP を置くため
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      # 外部の action はタグではなくコミットの SHA で固める（乗っ取られたタグを避けるため）
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          python-version: "3.12"
+          persist-credentials: false
 
-      - name: Install dependencies
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12.10"
+
+      - name: Install dependencies (pinned with hashes)
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller
+          python -m pip install --require-hashes --no-deps -r requirements-build.txt
 
       - name: Build executables
         run: python -m PyInstaller NandemoShortcut.spec --noconfirm
@@ -41,10 +45,17 @@ jobs:
           Copy-Item "LICENSE" "$releaseDir\LICENSE.txt"
           Copy-Item "THIRD_PARTY_NOTICES.md" "$releaseDir\THIRD_PARTY_NOTICES.txt"
           Copy-Item "README.md" "$releaseDir\README.txt"
-          Compress-Archive -Path "$releaseDir\*" -DestinationPath "NandemoShortcut-$version.zip" -Force
+          $zip = "NandemoShortcut-$version.zip"
+          Compress-Archive -Path "$releaseDir\*" -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zip" | Out-File -Encoding ascii "$zip.sha256"
+          "## SHA256`n`n``$hash  $zip``" | Out-File -Encoding utf8 release-body.md
 
       - name: Upload GitHub Release asset
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3.0.5
         with:
-          files: NandemoShortcut-${{ github.ref_name }}.zip
+          files: |
+            NandemoShortcut-${{ github.ref_name }}.zip
+            NandemoShortcut-${{ github.ref_name }}.zip.sha256
+          body_path: release-body.md
           generate_release_notes: true

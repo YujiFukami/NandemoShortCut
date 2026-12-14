@@ -178,11 +178,11 @@ class ActionExecutor:
             return False, "入力するテキストが指定されていません"
 
         try:
-            import keyboard
-            # 少し待ってからタイプ（アプリが非表示になる時間を確保）
             import time
+            from text_input import send_text
+            # 少し待ってからタイプ（アプリが非表示になる時間を確保）
             time.sleep(0.3)
-            keyboard.write(text, delay=0.02)
+            send_text(text, delay=0.02)
             return True, f"テキストを入力しました: {text[:30]}..."
         except Exception as e:
             return False, f"テキスト入力エラー: {e}"

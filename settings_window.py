@@ -352,6 +352,14 @@ class SettingsWindow:
         )
         if not path:
             return
+        try:
+            data = self.config.read_import_file(path)
+        except Exception as e:
+            messagebox.showerror("設定読み込み", f"読み込みに失敗しました。\n{e}", parent=self.window)
+            return
+        risky_actions = self.config.find_risky_actions(data)
+        if risky_actions and not self._confirm_risky_import(risky_actions):
+            return
         if not messagebox.askyesno("設定読み込み", "現在の設定をバックアップして、選択した設定を読み込みますか？", parent=self.window):
             return
         try:
@@ -365,6 +373,29 @@ class SettingsWindow:
         if backup_path:
             message += f"\n\nバックアップ:\n{backup_path}"
         messagebox.showinfo("設定読み込み", message, parent=self.window)
+
+    def _confirm_risky_import(self, risky_actions, max_lines=15):
+        """コマンド実行などを含む設定を読み込む前に、中身を見せて確認する"""
+        lines = []
+        for item in risky_actions[:max_lines]:
+            detail = self._ellipsize(item["detail"], 80)
+            lines.append(f"・{item['key_display']}「{item['label']}」[{item['type_name']}]\n    {detail}")
+        if len(risky_actions) > max_lines:
+            lines.append(f"…ほか {len(risky_actions) - max_lines} 件")
+        message = (
+            f"この設定ファイルには、PC 上でプログラムやファイルを動かすアクションが {len(risky_actions)} 件あります。\n"
+            "キーを押すと、下の内容がそのまま実行されます。\n\n"
+            + "\n".join(lines)
+            + "\n\n知らない人からもらった設定ファイルは読み込まないでください。\n"
+            "内容を確かめ、信頼できる場合だけ「はい」を押してください。読み込みますか？"
+        )
+        return messagebox.askyesno(
+            "設定読み込み：内容の確認",
+            message,
+            icon=messagebox.WARNING,
+            default=messagebox.NO,
+            parent=self.window,
+        )
 
     def _export_config(self):
         path = filedialog.asksaveasfilename(

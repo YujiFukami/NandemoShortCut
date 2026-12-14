@@ -11,3 +11,8 @@ dist/
 *.lnk.lnk
 各種リンク/
 ブログ/
+.venv/
+config.backup.*.json
+案件カルテ.md
+動作検証/
+マニュアル作成/
