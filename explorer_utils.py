@@ -101,7 +101,8 @@ def get_active_explorer_path():
         for hwnd in _explorer_hwnds_in_z_order():
             entries = by_hwnd.get(hwnd)
             if not entries:
-                continue
+                # いちばん手前の窓が「PC」などフォルダでない画面なら、奥の窓には作らない
+                return None
             if len(entries) == 1:
                 return entries[0][1]
             # タブが複数あるときは、表示中のタブを選ぶ

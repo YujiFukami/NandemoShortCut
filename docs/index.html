@@ -297,7 +297,7 @@
           <p class="lead">Windowsのタスクバーから呼び出して、日付コピー、定型文コピー、URL起動、フォルダ作成などをキー操作で実行する常駐型ツールです。</p>
           <div class="actions">
             <a class="button primary" href="https://github.com/YujiFukami/NandemoShortCut/releases/download/v1.0.4/NandemoShortcut-v1.0.4.zip">v1.0.4をダウンロード</a>
-            <a class="button" href="./latest-image-copy.html">最新画像コピーの使い方</a>
+            <a class="button" href="./guide.html">使い方（画面写真つき）</a>
             <a class="button" href="https://github.com/YujiFukami/NandemoShortCut/releases/latest">最新リリース</a>
             <a class="button" href="https://www.softex-celware.com/post/nandemo-shortcut-windows-launcher">使い方記事</a>
           </div>
@@ -311,6 +311,7 @@
             <div class="shortcut"><span class="key">O</span><span>フォルダ作成 →</span></div>
             <div class="shortcut"><span class="key">U</span><span>URL →</span></div>
             <div class="shortcut"><span class="key">D</span><span>日付 →</span></div>
+            <div class="shortcut"><span class="key">F</span><span>ファイル →</span></div>
           </div>
           <div class="mock-foot"><span>ESC キャンセル</span><span>S 設定を開く</span></div>
         </div>
@@ -364,7 +365,7 @@
             </tr>
             <tr>
               <th>主な更新内容</th>
-              <td>設定ファイルを読み込むとき、コマンド実行などを含む場合は内容を表示して確認するようにしました。使っている部品を新しくしました。</td>
+              <td>日付フォルダ作成・最新ファイル切り取りを追加し、フォルダ作成を手前のエクスプローラーで行うように直しました。（<a href="./guide.html#versions">詳しくは使い方のページ</a>）</td>
             </tr>
             <tr>
               <th>配布ファイル</th>
@@ -388,12 +389,11 @@
               <th>v1.0.4<br>2026-12-15</th>
               <td>
                 <ul>
-                  <li>フォルダ作成を、いちばん手前のエクスプローラー（タブ付きなら表示中のタブ）で行うようにしました。エクスプローラーを複数開いていると、別のフォルダに作られることがありました。</li>
-                  <li>今日の日付の名前でフォルダを作る「日付フォルダ作成」を追加しました。日付の形式（20261215、2026-12-15 など）を選べます。</li>
-                  <li>ダウンロードフォルダでいちばん新しいファイルを切り取る「最新ファイル切り取り」を追加しました。貼り付けたい場所で Ctrl+V を押すと移動します。</li>
-                  <li>設定ファイルを読み込むとき、コマンド実行・ファイルを開く・http/https 以外の URL を含む場合は、内容を一覧で表示して確認するようにしました。知らない人からもらった設定ファイルは読み込まないでください。</li>
-                  <li>テキスト入力を Windows 標準の仕組みで行うようにし、外部のキーボード部品を使わなくなりました。</li>
-                  <li>画像・クリップボードなどの部品を新しい版に更新しました。配布ZIPの SHA256 を GitHub Releases に記載するようにしました。</li>
+                  <li><a href="./guide.html#date-folder">日付フォルダ作成</a>を追加</li>
+                  <li><a href="./guide.html#cut-latest">最新ファイル切り取り</a>を追加</li>
+                  <li><a href="./guide.html#front-folder">フォルダ作成を手前のエクスプローラーで行うように修正</a></li>
+                  <li><a href="./guide.html#import-confirm">設定読み込みの確認</a>を追加</li>
+                  <li>部品の更新・配布ZIPの SHA256 を記載（<a href="./guide.html#versions">詳細</a>）</li>
                 </ul>
               </td>
             </tr>
@@ -401,7 +401,7 @@
               <th>v1.0.3<br>2026-07-17</th>
               <td>
                 <ul>
-                  <li>指定フォルダ内の最新画像ファイルをコピー待機状態にする「最新画像コピー」を追加しました。</li>
+                  <li><a href="./latest-image-copy.html">最新画像コピー</a>を追加しました。</li>
                   <li>設定画面から画像フォルダを参照選択できるようにしました。</li>
                   <li><a href="./latest-image-copy.html">画像付きの詳細解説ページを追加しました。</a></li>
                 </ul>
@@ -447,7 +447,7 @@
         <ol class="steps">
           <li>Windows 11でピン留め項目が見当たらない場合は、右クリックメニューの「その他のオプションを確認」を開いてください。</li>
           <li>SmartScreenやウイルス対策ソフトの警告が出る場合があります。配布元を確認したうえで実行してください。</li>
-          <li>詳しい設定例は使い方記事を参照してください。</li>
+          <li>詳しい使い方は<a href="./guide.html">使い方のページ</a>を参照してください。</li>
         </ol>
       </div>
     </section>

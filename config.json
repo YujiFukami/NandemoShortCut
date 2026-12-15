@@ -97,6 +97,27 @@
           "params": {
             "format": "YYYYMMDD"
           }
+        },
+        {
+          "key": "F",
+          "label": "今日の日付フォルダ作成",
+          "type": "create_date_folder",
+          "params": {
+            "format": "YYYYMMDD"
+          }
+        }
+      ]
+    },
+    {
+      "key": "F",
+      "label": "ファイル",
+      "isGroup": true,
+      "children": [
+        {
+          "key": "D",
+          "label": "最新のダウンロードを切り取り",
+          "type": "cut_latest_file",
+          "params": {}
         }
       ]
     }

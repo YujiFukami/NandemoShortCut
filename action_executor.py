@@ -85,7 +85,7 @@ class ActionExecutor:
         # アクティブなExplorerパスを取得
         explorer_path = get_active_explorer_path()
         if not explorer_path:
-            return False, "Explorerウィンドウが見つかりません"
+            return False, "手前のエクスプローラーでフォルダを開いてください"
 
         return create_folder_in_path(explorer_path, folder_name)
 
@@ -101,7 +101,7 @@ class ActionExecutor:
 
         explorer_path = get_active_explorer_path()
         if not explorer_path:
-            return False, "Explorerウィンドウが見つかりません"
+            return False, "手前のエクスプローラーでフォルダを開いてください"
 
         return create_folder_in_path(explorer_path, folder_name)
 

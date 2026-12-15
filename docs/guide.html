@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>使い方 - なんでもショートカット v1.0.4</title>
+  <meta name="description" content="なんでもショートカットの起動、キー操作、設定画面、アクションの種類、v1.0.4で追加した日付フォルダ作成・最新ファイル切り取りなどを画面写真つきで説明します。">
+  <link rel="icon" href="./favicon.ico">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #171724;
+      --panel: #24243a;
+      --panel-2: #30304b;
+      --text: #eef2ff;
+      --muted: #b8bdd8;
+      --line: #474765;
+      --accent: #8bb8ff;
+      --accent-2: #9de7a1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .section-inner {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: #202033;
+    }
+
+    .hero {
+      padding: 48px 0 38px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand img {
+      width: 42px;
+      height: 42px;
+    }
+
+    .version {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(31px, 5vw, 50px);
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 820px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .button.primary {
+      background: var(--accent-2);
+      color: #11131d;
+      border-color: var(--accent-2);
+    }
+
+    section {
+      padding: 42px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    p + p {
+      margin-top: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .item {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 18px;
+    }
+
+    .manual-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .steps {
+      margin: 16px 0 0;
+      padding-left: 22px;
+      color: var(--muted);
+    }
+
+    .steps li + li {
+      margin-top: 10px;
+    }
+
+    code {
+      padding: 2px 6px;
+      background: var(--panel-2);
+      color: var(--text);
+      font-family: Consolas, monospace;
+      font-size: 0.95em;
+    }
+
+    footer {
+      padding: 26px 0 34px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 800px) {
+      .hero {
+        padding-top: 34px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .manual-image.narrow { max-width: 680px; }
+    .manual-image.small { width: auto; max-width: 100%; background: #1e1e2e; }
+    h3 { margin-top: 26px; }
+    .toc { margin: 0; padding-left: 22px; columns: 2; color: var(--muted); }
+    .toc a { color: var(--accent); }
+    .new { display: inline-block; margin-left: 6px; padding: 0 8px; font-size: 13px; font-weight: 700; color: #11131d; background: var(--accent-2); vertical-align: middle; }
+    .note { margin-top: 14px; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--panel); }
+    .data-table, .history-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    .data-table th, .data-table td, .history-table th, .history-table td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; color: var(--muted); }
+    .data-table th, .history-table th { background: var(--panel-2); color: var(--text); white-space: nowrap; }
+    .data-table td:first-child { color: var(--text); white-space: nowrap; }
+    .history-table ul { margin: 0; padding-left: 20px; }
+    main a { color: var(--accent); }
+    section[id] { scroll-margin-top: 12px; }
+    @media (max-width: 800px) { .toc { columns: 1; } .data-table td:first-child { white-space: normal; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="section-inner hero">
+      <div class="brand">
+        <img src="./favicon.ico" alt="">
+        <span class="version">v1.0.4 対応</span>
+      </div>
+      <h1>なんでもショートカットの使い方</h1>
+      <p class="lead">起動のしかた、キー操作、設定画面でのアクションの足し方、アクションの種類、v1.0.4 で増えた機能を、画面写真つきで説明します。</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/YujiFukami/NandemoShortCut/releases/download/v1.0.4/NandemoShortcut-v1.0.4.zip">v1.0.4をダウンロード</a>
+        <a class="button" href="./index.html">ダウンロードページへ戻る</a>
+        <a class="button" href="#versions">バージョンごとの変更</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-inner">
+        <h2>目次</h2>
+        <ol class="toc">
+          <li><a href="#start">起動と呼び出し</a></li>
+          <li><a href="#basic">キー操作の基本</a></li>
+          <li><a href="#settings">設定画面でアクションを足す</a></li>
+          <li><a href="#types">アクションの種類</a></li>
+          <li><a href="#date-folder">日付フォルダ作成（v1.0.4）</a></li>
+          <li><a href="#cut-latest">最新ファイル切り取り（v1.0.4）</a></li>
+          <li><a href="#front-folder">フォルダは手前のエクスプローラーに作る（v1.0.4）</a></li>
+          <li><a href="#import-confirm">設定読み込みの確認（v1.0.4）</a></li>
+          <li><a href="#versions">バージョンごとの変更</a></li>
+          <li><a href="#trouble">困ったとき</a></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="start">
+      <div class="section-inner">
+        <h2>1. 起動と呼び出し</h2>
+        <ol class="steps">
+          <li>ZIP を展開し、<code>NandemoShortcut.exe</code> を起動します。タスクトレイ（画面右下）に常駐します。</li>
+          <li><code>NandemoShortcutLauncher.exe</code> を右クリックして、タスクバーにピン留めします（Windows 11 では「その他のオプションを確認」の中にあります）。</li>
+          <li>ピン留めした場所が左から1番目なら <code>Windows + 1</code>、2番目なら <code>Windows + 2</code> で、下のメイン画面が出ます。トレイのアイコンのメニューからも開けます。</li>
+        </ol>
+        <img class="manual-image narrow" src="./assets/guide-main.png" alt="メイン画面。キーを1文字押してカテゴリを選び、Sで設定画面を開く">
+      </div>
+    </section>
+
+    <section id="basic">
+      <div class="section-inner">
+        <h2>2. キー操作の基本</h2>
+        <p>メイン画面では、マウスを使わずにキーだけで操作します。カテゴリのキー → アクションのキー、の2回で実行されます。</p>
+        <ol class="steps">
+          <li>カテゴリのキーを押します（例：<code>D</code> で「日付」）。</li>
+          <li>カテゴリの中のアクションが出るので、アクションのキーを押します（例：<code>F</code> で「今日の日付フォルダ作成」）。</li>
+          <li>実行すると画面が閉じ、画面の中央に結果が1.5秒ほど出ます。</li>
+          <li><code>ESC</code> で1つ前に戻る・閉じる、<code>S</code> で設定画面を開きます。</li>
+        </ol>
+        <img class="manual-image narrow" src="./assets/guide-main-date.png" alt="日付カテゴリの中。Dで日付コピー、Fで日付フォルダ作成">
+      </div>
+    </section>
+
+    <section id="settings">
+      <div class="section-inner">
+        <h2>3. 設定画面でアクションを足す</h2>
+        <ol class="steps">
+          <li>メイン画面で <code>S</code> を押すか、トレイのメニューから設定画面を開きます。</li>
+          <li>左の「カテゴリ」でアクションを入れるカテゴリを選び、「アクション追加」を押します。カテゴリが無ければ、先に左下の「追加」で作ります。</li>
+          <li>キー（1文字）・アクション名・タイプを決め、タイプごとの欄（フォルダ名やURLなど）を入れて「保存」を押します。</li>
+          <li>保存した内容はすぐに使えます。「設定書き出し」で設定ファイルの控えを取れます。</li>
+        </ol>
+        <img class="manual-image" src="./assets/guide-settings.png" alt="設定画面。アクション追加と設定読み込みのボタン">
+      </div>
+    </section>
+
+    <section id="types">
+      <div class="section-inner">
+        <h2>4. アクションの種類</h2>
+        <table class="data-table">
+          <thead><tr><th>タイプ</th><th>すること</th><th>入れる内容</th></tr></thead>
+          <tbody>
+            <tr><td>フォルダ作成</td><td>いちばん手前のエクスプローラーに、決めた名前のフォルダを作ります</td><td>フォルダ名</td></tr>
+            <tr><td>日付フォルダ作成 <span class="new">v1.0.4</span></td><td>いちばん手前のエクスプローラーに、今日の日付の名前のフォルダを作ります（<a href="#date-folder">説明</a>）</td><td>日付の形式</td></tr>
+            <tr><td>日付コピー</td><td>今日の日付（時刻も可）をクリップボードにコピーします</td><td>日付の形式</td></tr>
+            <tr><td>テキストコピー</td><td>決めた文章をクリップボードにコピーします（複数行も可）</td><td>コピーする文章</td></tr>
+            <tr><td>テキスト入力</td><td>決めた文章を、今カーソルのある所へ直接打ち込みます</td><td>入力する文章</td></tr>
+            <tr><td>ファイルコピー</td><td>決めたファイルをコピーの状態にします。エクスプローラーで <code>Ctrl+V</code> すると複製されます</td><td>ファイル</td></tr>
+            <tr><td>最新画像コピー</td><td>決めたフォルダでいちばん新しい画像をコピーの状態にします（<a href="./latest-image-copy.html">説明</a>）</td><td>画像フォルダ</td></tr>
+            <tr><td>最新ファイル切り取り <span class="new">v1.0.4</span></td><td>ダウンロードフォルダでいちばん新しいファイルを切り取りの状態にします（<a href="#cut-latest">説明</a>）</td><td>フォルダ（空ならダウンロード）</td></tr>
+            <tr><td>URLを開く</td><td>決めたページをブラウザで開きます</td><td>URL</td></tr>
+            <tr><td>ファイルを開く</td><td>決めたファイル・フォルダを開きます</td><td>ファイルパス</td></tr>
+            <tr><td>コマンド実行</td><td>決めたコマンドを実行します。中身をよく確かめてから使ってください</td><td>コマンド</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="date-folder">
+      <div class="section-inner">
+        <h2>5. 日付フォルダ作成 <span class="new">v1.0.4</span></h2>
+        <p>開いているエクスプローラーに、今日の日付の名前のフォルダ（例：<code>20261215</code>）をキー1つで作ります。日付の形式は選べます。</p>
+        <h3>設定のしかた</h3>
+        <ol class="steps">
+          <li>設定画面で「アクション追加」を押し、タイプで「日付フォルダ作成」を選びます。</li>
+          <li>「日付の形式」を候補から選びます。欄に直接書くこともできます。</li>
+          <li>欄の右に、今日作ると付く名前の見本が出ます。よければ「保存」を押します。</li>
+        </ol>
+        <img class="manual-image" src="./assets/guide-date-type.png" alt="タイプで日付フォルダ作成を選び、日付の形式を候補から選ぶ">
+        <img class="manual-image" src="./assets/guide-date-preview.png" alt="作られるフォルダ名の見本が出る">
+        <h3>選べる形式（2026年12月15日 9時05分の例）</h3>
+        <table class="data-table">
+          <thead><tr><th>形式</th><th>できる名前</th></tr></thead>
+          <tbody>
+            <tr><td><code>YYYYMMDD</code></td><td>20261215</td></tr>
+            <tr><td><code>YYYY-MM-DD</code></td><td>2026-12-15</td></tr>
+            <tr><td><code>YYYY_MM_DD</code></td><td>2026_12_15</td></tr>
+            <tr><td><code>YYYY.MM.DD</code></td><td>2026.12.15</td></tr>
+            <tr><td><code>YYMMDD</code></td><td>261215</td></tr>
+            <tr><td><code>YYYY年MM月DD日</code></td><td>2026年12月15日</td></tr>
+            <tr><td><code>YYYYMMDD_hhmm</code></td><td>20261215_0905</td></tr>
+          </tbody>
+        </table>
+        <p class="note">直接書くときは、<code>YYYY</code>（西暦4けた）・<code>YY</code>（2けた）・<code>MM</code>（月）・<code>DD</code>（日）・<code>hh</code>（時）・<code>mm</code>（分）・<code>ss</code>（秒）が今の日時に置き換わります。例えば <code>YYYYMMDD_打ち合わせ</code> なら <code>20261215_打ち合わせ</code> になります。<code>/</code> <code>:</code> などフォルダ名に使えない文字は入れられません。</p>
+        <h3>使い方</h3>
+        <ol class="steps">
+          <li>フォルダを作りたい場所をエクスプローラーで開きます（いちばん手前にしておきます）。</li>
+          <li>メイン画面を呼び出し、カテゴリのキー → アクションのキー（見本の設定では <code>D</code> → <code>F</code>）を押します。</li>
+          <li>結果が出て、手前のエクスプローラーにフォルダができます。同じ名前がもうあるときは作らずに知らせます。</li>
+        </ol>
+        <img class="manual-image small" src="./assets/guide-result-date.png" alt="フォルダを作成しました: 20261215 の表示">
+        <img class="manual-image" src="./assets/guide-explorer-result.png" alt="手前のエクスプローラーに20261215フォルダができた">
+      </div>
+    </section>
+
+    <section id="cut-latest">
+      <div class="section-inner">
+        <h2>6. 最新ファイル切り取り <span class="new">v1.0.4</span></h2>
+        <p>ダウンロードフォルダでいちばん新しいファイル（さっきダウンロードしたもの）を「切り取り」の状態にします。置きたいフォルダで <code>Ctrl+V</code> を押すと、そこへ移動します。ダウンロードフォルダを開きに行く手間がなくなります。</p>
+        <h3>設定のしかた</h3>
+        <ol class="steps">
+          <li>設定画面で「アクション追加」を押し、タイプで「最新ファイル切り取り」を選びます。</li>
+          <li>「フォルダ」には最初からダウンロードフォルダが入っています。ほかのフォルダにしたいときは「参照」で選びます。欄を空にしても、ダウンロードフォルダを使います。</li>
+          <li>「保存」を押します。</li>
+        </ol>
+        <img class="manual-image" src="./assets/guide-cut-dialog.png" alt="タイプで最新ファイル切り取りを選ぶ。フォルダは最初からダウンロード">
+        <h3>使い方</h3>
+        <ol class="steps">
+          <li>メイン画面を呼び出し、カテゴリのキー → アクションのキー（見本の設定では <code>F</code> → <code>D</code>）を押します。</li>
+          <li>切り取ったファイルの名前が出ます。</li>
+          <li>置きたいフォルダをエクスプローラーで開き、<code>Ctrl+V</code> を押します。ファイルがダウンロードフォルダから移動します。</li>
+        </ol>
+        <img class="manual-image narrow" src="./assets/guide-main-file.png" alt="ファイルカテゴリの中。Dで最新のダウンロードを切り取り">
+        <img class="manual-image small" src="./assets/guide-result-cut.png" alt="最新ファイルを切り取りました の表示">
+        <h3>どのファイルが選ばれるか</h3>
+        <ol class="steps">
+          <li>フォルダの直下にあるファイルのうち、いちばん新しく置かれたものです。ダウンロードしたファイルは更新日時がサイト側の古い日付になることがあるため、フォルダに置かれた日時（作成日時）でも比べます。</li>
+          <li>ダウンロード途中のファイル（<code>.crdownload</code>・<code>.part</code> など）、隠しファイル、フォルダは選びません。</li>
+          <li><code>Ctrl+V</code> を押すまでは、ファイルは元の場所にあります。ほかのものをコピーすると、切り取りは取り消されます。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="front-folder">
+      <div class="section-inner">
+        <h2>7. フォルダは手前のエクスプローラーに作る <span class="new">v1.0.4</span></h2>
+        <p>「フォルダ作成」と「日付フォルダ作成」は、いちばん手前に出ているエクスプローラーにフォルダを作ります。Windows 11 のタブを使っているときは、表示しているタブに作ります。</p>
+        <p>v1.0.3 までは、エクスプローラーを複数開いていると、手前ではない（先に開いた）フォルダに作られることがありました。</p>
+      </div>
+    </section>
+
+    <section id="import-confirm">
+      <div class="section-inner">
+        <h2>8. 設定読み込みの確認 <span class="new">v1.0.4</span></h2>
+        <p>「設定読み込み」でほかの設定ファイルを取り込むとき、その中に「コマンド実行」「ファイルを開く」や、http/https 以外の URL を開くアクションがあると、取り込む前に一覧で見せて確認します。最初に選ばれているのは「いいえ」です。</p>
+        <img class="manual-image" src="./assets/guide-import-confirm.png" alt="設定読み込みの確認画面">
+        <p class="note">これらのアクションは、キーを押すとそのまま実行されます。<strong>知らない人からもらった設定ファイルは読み込まないでください。</strong> 読み込む前の設定は、同じフォルダに控え（<code>config.backup.日時.json</code>）が残ります。</p>
+      </div>
+    </section>
+
+    <section id="versions">
+      <div class="section-inner">
+        <h2>9. バージョンごとの変更</h2>
+        <table class="history-table">
+          <tbody>
+            <tr>
+              <th>v1.0.4<br>2026-12-15</th>
+              <td>
+                <ul>
+                  <li><a href="#date-folder">日付フォルダ作成</a>を追加</li>
+                  <li><a href="#cut-latest">最新ファイル切り取り</a>を追加</li>
+                  <li><a href="#front-folder">フォルダ作成を手前のエクスプローラー（表示中のタブ）で行うように修正</a></li>
+                  <li><a href="#import-confirm">設定読み込みの確認</a>を追加</li>
+                  <li>日付コピーの形式も候補から選べるように変更</li>
+                  <li>テキスト入力を Windows 標準の仕組みに変更し、使っている部品を新しい版に更新。配布ZIPの SHA256 を GitHub Releases に記載</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th>v1.0.3<br>2026-07-17</th>
+              <td><ul><li><a href="./latest-image-copy.html">最新画像コピー</a>を追加（画像フォルダを参照で選べる）</li></ul></td>
+            </tr>
+            <tr>
+              <th>v1.0.2<br>2026-05-14</th>
+              <td><ul><li>設定画面のアクション一覧に「内容」列を追加。テキストコピーの欄を複数行に</li></ul></td>
+            </tr>
+            <tr>
+              <th>v1.0.1<br>2026-05-14</th>
+              <td><ul><li>設定画面のボタン名を「設定読み込み」「設定書き出し」に変更</li></ul></td>
+            </tr>
+            <tr>
+              <th>v1.0.0<br>2026-05-09</th>
+              <td><ul><li>初回配布版</li></ul></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="trouble">
+      <div class="section-inner">
+        <h2>10. 困ったとき</h2>
+        <ol class="steps">
+          <li><strong>フォルダが作られない：</strong>エクスプローラーを開いていないと作れません。いちばん手前のエクスプローラーが「PC」「ホーム」など、ふつうのフォルダではない画面のときも、ほかの窓には作らずに「手前のエクスプローラーでフォルダを開いてください」と知らせます。</li>
+          <li><strong>タスクバーのアイコンが古いまま：</strong>ピン留めをいったん外し、新しい <code>NandemoShortcutLauncher.exe</code> を右クリックしてピン留めし直してください。それでも変わらないときは、エクスプローラーかPCを再起動してください。</li>
+          <li><strong>版を上げるとき：</strong>新しい ZIP の中の EXE で、今の EXE を置き換えます。<code>config.json</code>（自分の設定）は残してください。</li>
+          <li><strong>警告が出る：</strong>SmartScreen やウイルス対策ソフトの警告が出ることがあります。配布元（このページと GitHub）を確かめてから実行してください。</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="section-inner">
+      <div>Developer: Softex Celware</div>
+      <div><a href="https://github.com/YujiFukami/NandemoShortCut">GitHub Repository</a></div>
+    </div>
+  </footer>
+</body>
+</html>
