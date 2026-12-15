@@ -5,12 +5,13 @@ action_executor.py - アクション実行エンジン
 """
 
 import os
+import stat
 import datetime
 import webbrowser
 import subprocess
 import pyperclip
 
-from explorer_utils import get_active_explorer_path, create_folder_in_path
+from explorer_utils import get_active_explorer_path, create_folder_in_path, get_downloads_folder
 from file_clipboard import copy_files_to_clipboard
 
 
@@ -50,6 +51,7 @@ class ActionExecutor:
             "clipboard_text": self._exec_clipboard_text,
             "clipboard_file": self._exec_clipboard_file,
             "clipboard_latest_image": self._exec_clipboard_latest_image,
+            "cut_latest_file": self._exec_cut_latest_file,
             "open_url": self._exec_open_url,
             "open_path": self._exec_open_path,
             "run_command": self._exec_run_command,
@@ -166,6 +168,23 @@ class ActionExecutor:
         copy_files_to_clipboard([latest_image])
         return True, f"最新画像をコピー待機にしました: {os.path.basename(latest_image)}"
 
+    def _exec_cut_latest_file(self, params):
+        """指定フォルダ（既定はダウンロード）でいちばん新しいファイルを切り取る"""
+        folder_path = params.get("folderPath", "") or get_downloads_folder()
+        if not folder_path:
+            return False, "フォルダが指定されていません"
+
+        folder_path = os.path.abspath(os.path.expandvars(os.path.expanduser(folder_path)))
+        if not os.path.isdir(folder_path):
+            return False, f"フォルダが見つかりません: {folder_path}"
+
+        latest_file = self.find_latest_file(folder_path)
+        if not latest_file:
+            return False, f"ファイルが見つかりません: {folder_path}"
+
+        copy_files_to_clipboard([latest_file], cut=True)
+        return True, f"最新ファイルを切り取りました（貼り付けると移動します）: {os.path.basename(latest_file)}"
+
     def _exec_open_url(self, params):
         """URLをブラウザで開く"""
         url = params.get("url", "")
@@ -229,6 +248,7 @@ class ActionExecutor:
             "clipboard_text": "テキストコピー",
             "clipboard_file": "ファイルコピー",
             "clipboard_latest_image": "最新画像コピー",
+            "cut_latest_file": "最新ファイル切り取り",
             "open_url": "URLを開く",
             "open_path": "ファイルを開く",
             "run_command": "コマンド実行",
@@ -259,6 +279,10 @@ class ActionExecutor:
             "clipboard_latest_image": [
                 {"name": "folderPath", "label": "画像フォルダ", "type": "folder"},
             ],
+            "cut_latest_file": [
+                {"name": "folderPath", "label": "フォルダ（空ならダウンロード）", "type": "folder",
+                 "default": get_downloads_folder() or ""},
+            ],
             "open_url": [
                 {"name": "url", "label": "URL", "type": "text"},
             ],
@@ -273,6 +297,38 @@ class ActionExecutor:
             ],
         }
         return fields.get(action_type, [])
+
+    # ダウンロード途中のファイル（貼り付けると壊れる）は選ばない
+    PARTIAL_EXTENSIONS = {".crdownload", ".part", ".partial", ".download", ".opdownload", ".tmp"}
+
+    @classmethod
+    def find_latest_file(cls, folder_path):
+        """フォルダ直下のファイルから、いちばん新しく置かれたものを返す。
+
+        ダウンロードしたファイルは更新日時がサーバーの日付になることがあるので、
+        作成日時と更新日時の新しい方で比べる。隠しファイル・途中のファイルは除く。
+        """
+        latest_path = None
+        latest_time = None
+        with os.scandir(folder_path) as entries:
+            for entry in entries:
+                try:
+                    if not entry.is_file():
+                        continue
+                    if os.path.splitext(entry.name)[1].lower() in cls.PARTIAL_EXTENSIONS:
+                        continue
+                    st = entry.stat()
+                except OSError:
+                    continue
+                attrs = getattr(st, "st_file_attributes", 0)
+                if attrs & (stat.FILE_ATTRIBUTE_HIDDEN | stat.FILE_ATTRIBUTE_SYSTEM):
+                    continue
+                created = getattr(st, "st_birthtime", st.st_ctime)
+                placed = max(created, st.st_mtime)
+                if latest_time is None or placed > latest_time:
+                    latest_time = placed
+                    latest_path = entry.path
+        return latest_path
 
     @classmethod
     def find_latest_image_file(cls, folder_path):

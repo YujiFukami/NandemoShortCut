@@ -7,6 +7,8 @@ from ctypes import wintypes
 
 
 CF_HDROP = 15
+DROPEFFECT_COPY = 1
+DROPEFFECT_MOVE = 2
 GMEM_MOVEABLE = 0x0002
 GMEM_ZEROINIT = 0x0040
 
@@ -30,6 +32,8 @@ user32.SetClipboardData.argtypes = (wintypes.UINT, wintypes.HANDLE)
 user32.SetClipboardData.restype = wintypes.HANDLE
 user32.CloseClipboard.argtypes = ()
 user32.CloseClipboard.restype = wintypes.BOOL
+user32.RegisterClipboardFormatW.argtypes = (wintypes.LPCWSTR,)
+user32.RegisterClipboardFormatW.restype = wintypes.UINT
 
 
 class DROPFILES(ctypes.Structure):
@@ -42,17 +46,24 @@ class DROPFILES(ctypes.Structure):
     ]
 
 
-def copy_files_to_clipboard(paths):
-    """ファイル一覧を Windows クリップボードへコピーする。"""
+def copy_files_to_clipboard(paths, cut=False):
+    """ファイル一覧を Windows クリップボードへ登録する。
+
+    cut=True のときは「切り取り」になり、エクスプローラーで貼り付けると移動する。
+    """
     normalized_paths = [str(path) for path in paths if path]
     if not normalized_paths:
         raise ValueError("コピーするファイルが指定されていません")
 
     payload = _build_dropfiles_payload(normalized_paths)
     handle = _allocate_global_memory(payload)
+    effect = DROPEFFECT_MOVE if cut else DROPEFFECT_COPY
+    effect_handle = _allocate_global_memory(effect.to_bytes(4, "little"))
+    effect_format = user32.RegisterClipboardFormatW("Preferred DropEffect")
 
     if not user32.OpenClipboard(None):
         kernel32.GlobalFree(handle)
+        kernel32.GlobalFree(effect_handle)
         raise OSError("クリップボードを開けませんでした")
 
     try:
@@ -61,10 +72,17 @@ def copy_files_to_clipboard(paths):
         if not user32.SetClipboardData(CF_HDROP, handle):
             raise OSError("ファイルをクリップボードに設定できませんでした")
         handle = None
+        # コピーか切り取りかを貼り付け先に伝える
+        if effect_format and user32.SetClipboardData(effect_format, effect_handle):
+            effect_handle = None
+        elif cut:
+            raise OSError("切り取りの指定をクリップボードに設定できませんでした")
     finally:
         user32.CloseClipboard()
         if handle:
             kernel32.GlobalFree(handle)
+        if effect_handle:
+            kernel32.GlobalFree(effect_handle)
 
 
 def _build_dropfiles_payload(paths):

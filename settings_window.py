@@ -211,6 +211,7 @@ class SettingsWindow:
             "open_path": "path",
             "clipboard_file": "path",
             "clipboard_latest_image": "folderPath",
+            "cut_latest_file": "folderPath",
             "create_folder": "folderName",
             "create_date_folder": "format",
             "clipboard_date": "format",

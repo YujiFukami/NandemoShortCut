@@ -23,7 +23,7 @@
   - A second launch (main EXE or `NandemoShortcutLauncher.exe`) signals named event `Local\NandemoShortcut_ShowMain` so the running instance shows the main screen
   - README recommends pinning the launcher to the taskbar (Win + number)
 - Startup registration (Startup-folder `.lnk` / scheduled task) was removed in v1.0.0 (`startup_manager.py` deleted)
-- Action types (`action_executor.py`): create_folder, create_date_folder, clipboard_date, clipboard_text, clipboard_file, clipboard_latest_image, open_url, open_path, run_command, type_text
+- Action types (`action_executor.py`): create_folder, create_date_folder, clipboard_date, clipboard_text, clipboard_file, clipboard_latest_image, cut_latest_file, open_url, open_path, run_command, type_text
 - `type_text` uses `text_input.py` (Win32 `SendInput` with `KEYEVENTF_UNICODE`); the `keyboard` package is no longer used (v1.0.4)
 - Settings import (`settings_window._import_config`) lists run_command / open_path / non-http(s) open_url actions and asks for confirmation before importing (v1.0.4)
 - Config is `config.json` next to the EXE (project root in dev). The committed `config.json` is the public default; never commit personal configs
