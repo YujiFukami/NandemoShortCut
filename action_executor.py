@@ -14,6 +14,18 @@ from explorer_utils import get_active_explorer_path, create_folder_in_path
 from file_clipboard import copy_files_to_clipboard
 
 
+
+# 日付の形式の候補（設定画面で選ぶ。直接書き換えることもできる）
+DATE_FORMAT_CHOICES = [
+    "YYYYMMDD",
+    "YYYY-MM-DD",
+    "YYYY_MM_DD",
+    "YYYY.MM.DD",
+    "YYMMDD",
+    "YYYY年MM月DD日",
+    "YYYYMMDD_hhmm",
+]
+
 class ActionExecutor:
     """アクションを実行するクラス"""
 
@@ -33,6 +45,7 @@ class ActionExecutor:
         # アクションタイプ → 実行メソッドのマッピング
         self._handlers = {
             "create_folder": self._exec_create_folder,
+            "create_date_folder": self._exec_create_date_folder,
             "clipboard_date": self._exec_clipboard_date,
             "clipboard_text": self._exec_clipboard_text,
             "clipboard_file": self._exec_clipboard_file,
@@ -74,20 +87,39 @@ class ActionExecutor:
 
         return create_folder_in_path(explorer_path, folder_name)
 
-    def _exec_clipboard_date(self, params):
-        """日付をクリップボードにコピー"""
-        fmt = params.get("format", "YYYYMMDD")
-        now = datetime.datetime.now()
+    def _exec_create_date_folder(self, params):
+        """今日の日付の名前でフォルダを作成するアクション"""
+        fmt = params.get("format") or "YYYYMMDD"
+        folder_name = self.format_date(fmt).strip()
+        if not folder_name:
+            return False, "日付の形式が空です"
+        bad = [c for c in '\\/:*?"<>|' if c in folder_name]
+        if bad:
+            return False, f"フォルダ名に使えない文字が入っています（{''.join(bad)}）: {folder_name}"
 
-        # フォーマット変換
+        explorer_path = get_active_explorer_path()
+        if not explorer_path:
+            return False, "Explorerウィンドウが見つかりません"
+
+        return create_folder_in_path(explorer_path, folder_name)
+
+    @staticmethod
+    def format_date(fmt, now=None):
+        """YYYY/YY/MM/DD/hh/mm/ss を今の日時に置き換える"""
+        now = now or datetime.datetime.now()
         date_str = fmt
         date_str = date_str.replace("YYYY", now.strftime("%Y"))
+        date_str = date_str.replace("YY", now.strftime("%y"))
         date_str = date_str.replace("MM", now.strftime("%m"))
         date_str = date_str.replace("DD", now.strftime("%d"))
         date_str = date_str.replace("hh", now.strftime("%H"))
         date_str = date_str.replace("mm", now.strftime("%M"))
         date_str = date_str.replace("ss", now.strftime("%S"))
+        return date_str
 
+    def _exec_clipboard_date(self, params):
+        """日付をクリップボードにコピー"""
+        date_str = self.format_date(params.get("format", "YYYYMMDD"))
         pyperclip.copy(date_str)
         return True, f"日付をコピーしました: {date_str}"
 
@@ -192,6 +224,7 @@ class ActionExecutor:
         """利用可能なアクションタイプとその表示名を返す"""
         return {
             "create_folder": "フォルダ作成",
+            "create_date_folder": "日付フォルダ作成",
             "clipboard_date": "日付コピー",
             "clipboard_text": "テキストコピー",
             "clipboard_file": "ファイルコピー",
@@ -209,8 +242,13 @@ class ActionExecutor:
             "create_folder": [
                 {"name": "folderName", "label": "フォルダ名", "type": "text"},
             ],
+            "create_date_folder": [
+                {"name": "format", "label": "日付の形式", "type": "choice", "default": "YYYYMMDD",
+                 "choices": DATE_FORMAT_CHOICES},
+            ],
             "clipboard_date": [
-                {"name": "format", "label": "日付フォーマット", "type": "text", "default": "YYYYMMDD"},
+                {"name": "format", "label": "日付フォーマット", "type": "choice", "default": "YYYYMMDD",
+                 "choices": DATE_FORMAT_CHOICES},
             ],
             "clipboard_text": [
                 {"name": "text", "label": "コピーするテキスト", "type": "text"},

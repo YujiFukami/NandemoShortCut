@@ -7,59 +7,109 @@ Windows Shell COM経由でアクティブなExplorerウィンドウのパスを�
 import os
 
 
+_EXPLORER_CLASSES = ("CabinetWClass", "ExploreWClass")
+# IShellBrowser を取り出すためのサービスID（SID_STopLevelBrowser）
+_SID_TOP_LEVEL_BROWSER = "{4C96BE40-915C-11CF-99D3-00AA004AE837}"
+
+
+def _explorer_hwnds_in_z_order():
+    """表示中のExplorerウィンドウのハンドルを、手前（Zオーダーが上）から順に返す。"""
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.windll.user32
+    hwnds = []
+    callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def _callback(hwnd, _lparam):
+        class_name = ctypes.create_unicode_buffer(64)
+        user32.GetClassNameW(hwnd, class_name, 64)
+        if class_name.value in _EXPLORER_CLASSES and user32.IsWindowVisible(hwnd):
+            hwnds.append(int(hwnd))
+        return True
+
+    # EnumWindows はトップレベルウィンドウをZオーダーの上から順に列挙する
+    user32.EnumWindows(callback_type(_callback), 0)
+    return hwnds
+
+
+def _active_tab_hwnd(explorer_hwnd):
+    """Windows 11 のタブ付きExplorerで、表示中のタブのハンドルを返す（無ければNone）。"""
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.windll.user32
+    user32.FindWindowExW.restype = wintypes.HWND
+    user32.FindWindowExW.argtypes = (wintypes.HWND, wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR)
+    # 最初に見つかる ShellTabWindowClass が、表示中のタブ
+    tab = user32.FindWindowExW(explorer_hwnd, None, "ShellTabWindowClass", None)
+    return int(tab) if tab else None
+
+
+def _shell_window_tab_hwnd(window):
+    """Shell.Windows の1件から、そのタブのハンドルを取る（取れなければNone）。"""
+    import ctypes
+    from ctypes import wintypes
+    import comtypes
+    from comtypes import GUID, IUnknown, COMMETHOD, HRESULT
+
+    class IShellBrowser(IUnknown):
+        _iid_ = GUID("{000214E2-0000-0000-C000-000000000046}")
+        # IOleWindow::GetWindow だけを使う
+        _methods_ = [COMMETHOD([], HRESULT, "GetWindow", (["out"], ctypes.POINTER(wintypes.HWND), "phwnd"))]
+
+    try:
+        provider = window.QueryInterface(comtypes.IServiceProvider)
+        browser = provider.QueryService(GUID(_SID_TOP_LEVEL_BROWSER), IShellBrowser)
+        tab = browser.GetWindow()
+        return int(tab) if tab else None
+    except Exception:
+        return None
+
+
 def get_active_explorer_path():
-    """アクティブなExplorerウィンドウの現在のパスを取得する。
+    """いちばん手前のExplorerウィンドウ（タブ付きなら表示中のタブ）のパスを取得する。
+
+    ショートカットの画面やタスクバーにフォーカスが移っていても、
+    Zオーダーでいちばん上にあるExplorerを選ぶ。
 
     Returns:
         str or None: Explorerのパス。取得できない場合はNone。
     """
     try:
-        import comtypes
         import comtypes.client
 
-        # Shell.Application COM オブジェクトを取得
         shell = comtypes.client.CreateObject("Shell.Application")
         windows = shell.Windows()
-
         if windows.Count == 0:
             return None
 
-        # フォアグラウンドのExplorerウィンドウを探す
-        import ctypes
-        foreground_hwnd = ctypes.windll.user32.GetForegroundWindow()
-
+        # Shell.Windows の中身を、Explorerウィンドウごとにまとめる
+        by_hwnd = {}
         for i in range(windows.Count):
             try:
                 window = windows.Item(i)
                 if window is None:
                     continue
-
-                # ウィンドウハンドルを比較
-                hwnd = window.HWND
-                if hwnd == foreground_hwnd:
-                    # LocationURL からパスを取得
-                    location_url = window.LocationURL
-                    if location_url:
-                        # file:///C:/... 形式をパスに変換
-                        path = _url_to_path(location_url)
-                        if path and os.path.isdir(path):
-                            return path
-            except Exception:
-                continue
-
-        # フォアグラウンドで見つからない場合は最初のExplorerを使用
-        for i in range(windows.Count):
-            try:
-                window = windows.Item(i)
-                if window is None:
+                path = _url_to_path(window.LocationURL or "")
+                if not path or not os.path.isdir(path):
                     continue
-                location_url = window.LocationURL
-                if location_url:
-                    path = _url_to_path(location_url)
-                    if path and os.path.isdir(path):
-                        return path
+                by_hwnd.setdefault(int(window.HWND), []).append((window, path))
             except Exception:
                 continue
+
+        for hwnd in _explorer_hwnds_in_z_order():
+            entries = by_hwnd.get(hwnd)
+            if not entries:
+                continue
+            if len(entries) == 1:
+                return entries[0][1]
+            # タブが複数あるときは、表示中のタブを選ぶ
+            active_tab = _active_tab_hwnd(hwnd)
+            for window, path in entries:
+                if active_tab and _shell_window_tab_hwnd(window) == active_tab:
+                    return path
+            return entries[0][1]
 
     except Exception as e:
         print(f"Explorer パスの取得に失敗: {e}")

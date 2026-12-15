@@ -212,6 +212,7 @@ class SettingsWindow:
             "clipboard_file": "path",
             "clipboard_latest_image": "folderPath",
             "create_folder": "folderName",
+            "create_date_folder": "format",
             "clipboard_date": "format",
             "run_command": "command",
         }
@@ -580,6 +581,25 @@ class ActionDialog:
                 if default:
                     entry.insert("1.0", default)
                 self.param_entries[field["name"]] = entry
+                continue
+
+            if field.get("type") == "choice":
+                # 候補から選べて、直接書き換えもできる
+                entry = ttk.Combobox(row, values=field.get("choices", []), font=font)
+                entry.pack(side=tk.LEFT, fill=tk.X, expand=True, ipady=2)
+                if default:
+                    entry.set(default)
+                self.param_entries[field["name"]] = entry
+                if field["name"] == "format":
+                    preview = tk.Label(row, text="", bg=self.BG_COLOR, fg=self.TEXT_COLOR, font=font)
+                    preview.pack(side=tk.LEFT, padx=(8, 0))
+
+                    def _update_preview(_event=None, combo=entry, label=preview):
+                        label.config(text="→ " + ActionExecutor.format_date(combo.get().strip() or "YYYYMMDD"))
+
+                    entry.bind("<<ComboboxSelected>>", _update_preview)
+                    entry.bind("<KeyRelease>", _update_preview)
+                    _update_preview()
                 continue
 
             entry = tk.Entry(row, bg=self.BG_INPUT, fg=self.TEXT_COLOR, font=font, insertbackground=self.TEXT_COLOR, borderwidth=0, highlightthickness=1, highlightcolor=self.ACCENT_COLOR)
