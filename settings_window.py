@@ -27,10 +27,11 @@ class SettingsWindow:
     BTN_DEL = "#f38ba8"
     BTN_DEL_FG = "#1e1e2e"
 
-    def __init__(self, root, config_manager, on_config_changed=None):
+    def __init__(self, root, config_manager, on_config_changed=None, on_check_update=None):
         self.root = root
         self.config = config_manager
         self.on_config_changed = on_config_changed
+        self.on_check_update = on_check_update
         self.window = None
 
     def show(self):
@@ -100,6 +101,8 @@ class SettingsWindow:
         self._make_button(link_row, "使い方", lambda: self._open_url(BLOG_URL), bg=self.BTN_BG, fg=self.TEXT_COLOR, font=small_btn_font).pack(side=tk.LEFT, padx=(0, 6))
         self._make_button(link_row, "開発元", lambda: self._open_url(DEVELOPER_URL), bg=self.BTN_BG, fg=self.TEXT_COLOR, font=small_btn_font).pack(side=tk.LEFT, padx=(0, 6))
         self._make_button(link_row, "GitHub", lambda: self._open_url(GITHUB_URL), bg=self.BTN_BG, fg=self.TEXT_COLOR, font=small_btn_font).pack(side=tk.LEFT)
+        if self.on_check_update:
+            self._make_button(link_row, "更新を確認", lambda: self.on_check_update(self.window), bg=self.BTN_BG, fg=self.TEXT_COLOR, font=small_btn_font).pack(side=tk.LEFT, padx=(6, 0))
 
         content = tk.Frame(self.window, bg=self.BG_COLOR)
         content.pack(fill=tk.BOTH, expand=True, padx=16, pady=12)

@@ -17,7 +17,7 @@ https://www.softex-celware.com/post/nandemo-shortcut-windows-launcher
 紹介・ダウンロードページ:
 https://yujifukami.github.io/NandemoShortCut/
 
-現在のバージョン: `v1.0.4`
+現在のバージョン: `v1.0.5`
 
 ## 主な機能
 
@@ -33,6 +33,7 @@ https://yujifukami.github.io/NandemoShortCut/
 - ダウンロードフォルダ（または指定フォルダ）でいちばん新しいファイルを切り取り（貼り付けると移動）
 - テキストの自動入力
 - 設定画面からアクションやカテゴリを編集
+- 起動時に新しいバージョンを自動で確認し、「はい」でその場で更新（設定の `config.json` は残ります。v1.0.5 から）
 - 二重起動防止
 
 ## 動作環境

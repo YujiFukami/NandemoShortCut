@@ -26,6 +26,7 @@
 - Action types (`action_executor.py`): create_folder, create_date_folder, clipboard_date, clipboard_text, clipboard_file, clipboard_latest_image, cut_latest_file, open_url, open_path, run_command, type_text
 - `type_text` uses `text_input.py` (Win32 `SendInput` with `KEYEVENTF_UNICODE`); the `keyboard` package is no longer used (v1.0.4)
 - Settings import (`settings_window._import_config`) lists run_command / open_path / non-http(s) open_url actions and asks for confirmation before importing (v1.0.4)
+- Auto update (v1.0.5): `updater.py` (GitHub Releases latest API, downloads `NandemoShortcut-vX.Y.Z.zip`, verifies it against the `.sha256` asset, renames running files to `*.old`, moves new ones in, keeps `config.json`, rolls back on failure) and `update_ui.py` (startup check 3 s after launch, frozen EXE only; Yes/No dialog; progress window; restarts the EXE with `--background --after-update <pid>` and `PYINSTALLER_RESET_ENVIRONMENT=1`). `main.py` waits for that pid before taking the mutex, then deletes `*.old`. Settings window has an 「更新を確認」 button. Test hook: env `NANDEMO_UPDATE_TEST_API` accepts only `http://127.0.0.1:<port>/...`
 - Config is `config.json` next to the EXE (project root in dev). The committed `config.json` is the public default; never commit personal configs
 
 ## Important Files
@@ -38,6 +39,7 @@
 - `text_input.py`: SendInput-based text typing
 - `overlay_window.py`: main (overlay) screen
 - `settings_window.py`: settings UI
+- `updater.py` / `update_ui.py`: update check, download, install, restart
 - `tray_icon.py`: tray menu
 - `explorer_utils.py`, `file_clipboard.py`: Explorer path (topmost Explorer by z-order via EnumWindows; active Win11 tab via IShellBrowser::GetWindow vs first ShellTabWindowClass) and file clipboard helpers
 - `requirements.txt`: runtime deps pinned with `==`

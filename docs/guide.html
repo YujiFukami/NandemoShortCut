@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>使い方 - なんでもショートカット v1.0.4</title>
-  <meta name="description" content="なんでもショートカットの起動、キー操作、設定画面、アクションの種類、v1.0.4で追加した日付フォルダ作成・最新ファイル切り取りなどを画面写真つきで説明します。">
+  <title>使い方 - なんでもショートカット v1.0.5</title>
+  <meta name="description" content="なんでもショートカットの起動、キー操作、設定画面、アクションの種類、v1.0.4・v1.0.5で追加した日付フォルダ作成・最新ファイル切り取り・自動更新などを画面写真つきで説明します。">
   <link rel="icon" href="./favicon.ico">
   <style>
     :root {
@@ -214,12 +214,12 @@
     <div class="section-inner hero">
       <div class="brand">
         <img src="./favicon.ico" alt="">
-        <span class="version">v1.0.4 対応</span>
+        <span class="version">v1.0.5 対応</span>
       </div>
       <h1>なんでもショートカットの使い方</h1>
-      <p class="lead">起動のしかた、キー操作、設定画面でのアクションの足し方、アクションの種類、v1.0.4 で増えた機能を、画面写真つきで説明します。</p>
+      <p class="lead">起動のしかた、キー操作、設定画面でのアクションの足し方、アクションの種類、v1.0.4・v1.0.5 で増えた機能を、画面写真つきで説明します。</p>
       <div class="actions">
-        <a class="button primary" href="https://github.com/YujiFukami/NandemoShortCut/releases/download/v1.0.4/NandemoShortcut-v1.0.4.zip">v1.0.4をダウンロード</a>
+        <a class="button primary" href="https://github.com/YujiFukami/NandemoShortCut/releases/download/v1.0.5/NandemoShortcut-v1.0.5.zip">v1.0.5をダウンロード</a>
         <a class="button" href="./index.html">ダウンロードページへ戻る</a>
         <a class="button" href="#versions">バージョンごとの変更</a>
       </div>
@@ -239,6 +239,7 @@
           <li><a href="#cut-latest">最新ファイル切り取り（v1.0.4）</a></li>
           <li><a href="#front-folder">フォルダは手前のエクスプローラーに作る（v1.0.4）</a></li>
           <li><a href="#import-confirm">設定読み込みの確認（v1.0.4）</a></li>
+          <li><a href="#auto-update">新しいバージョンの自動確認と更新（v1.0.5）</a></li>
           <li><a href="#versions">バージョンごとの変更</a></li>
           <li><a href="#trouble">困ったとき</a></li>
         </ol>
@@ -388,11 +389,42 @@
       </div>
     </section>
 
+    <section id="auto-update">
+      <div class="section-inner">
+        <h2>9. 新しいバージョンの自動確認と更新 <span class="new">v1.0.5</span></h2>
+        <p>起動したとき（PC の起動に合わせて立ち上げている場合も）、GitHub に新しいバージョンが出ていないかを自動で確かめます。新しいバージョンがあれば、次のお知らせが出ます。</p>
+        <img class="manual-image" src="./assets/guide-update-prompt.png" alt="更新のお知らせ画面">
+        <ol class="steps">
+          <li><strong>「はい」</strong>：その場で新しいバージョンをダウンロードして入れ替えます。1分ほどかかります。</li>
+          <li><strong>「いいえ」</strong>：今回は更新しません。次に起動したときに、もう一度お知らせします。</li>
+        </ol>
+        <p>「はい」を押すと、ダウンロードの進み具合が出ます。終わると自動で起動し直します。</p>
+        <img class="manual-image" src="./assets/guide-update-progress.png" alt="更新中の画面">
+        <p>起動し直すと「更新しました」と出ます。「OK」を押せば、そのまま使えます。</p>
+        <img class="manual-image small" src="./assets/guide-update-done.png" alt="更新しましたの画面">
+        <p class="note">
+          <strong>登録したアクションの設定（config.json）は、入れ替えずにそのまま残ります。</strong><br>
+          ダウンロードしたファイルは、GitHub に一緒に置いてある確認用の値（SHA256）と照らし合わせます。一致しなければ入れ替えません。<br>
+          お知らせを待たずに確かめたいときは、設定画面の右上の<strong>「更新を確認」</strong>を押してください。<br>
+          インターネットにつながっていないときは、何も出さずにそのまま起動します。
+        </p>
+        <p class="note">
+          <strong>v1.0.4 以前をお使いの方へ：</strong>自動更新は v1.0.5 から入った機能です。<br>
+          最初の1回だけ、ZIP をダウンロードして手で入れ替えてください（<a href="#trouble">困ったとき</a>の「版を上げるとき」）。<br>
+          次の版からは、お知らせから更新できます。
+        </p>
+      </div>
+    </section>
+
     <section id="versions">
       <div class="section-inner">
-        <h2>9. バージョンごとの変更</h2>
+        <h2>10. バージョンごとの変更</h2>
         <table class="history-table">
           <tbody>
+            <tr>
+              <th>v1.0.5<br>2026-12-17</th>
+              <td><ul><li><a href="#auto-update">新しいバージョンの自動確認と更新</a>を追加（設定画面に「更新を確認」ボタン）</li></ul></td>
+            </tr>
             <tr>
               <th>v1.0.4<br>2026-12-15</th>
               <td>
@@ -429,11 +461,12 @@
 
     <section id="trouble">
       <div class="section-inner">
-        <h2>10. 困ったとき</h2>
+        <h2>11. 困ったとき</h2>
         <ol class="steps">
           <li><strong>フォルダが作られない：</strong>エクスプローラーを開いていないと作れません。いちばん手前のエクスプローラーが「PC」「ホーム」など、ふつうのフォルダではない画面のときも、ほかの窓には作らずに「手前のエクスプローラーでフォルダを開いてください」と知らせます。</li>
           <li><strong>タスクバーのアイコンが古いまま：</strong>ピン留めをいったん外し、新しい <code>NandemoShortcutLauncher.exe</code> を右クリックしてピン留めし直してください。それでも変わらないときは、エクスプローラーかPCを再起動してください。</li>
-          <li><strong>版を上げるとき：</strong>新しい ZIP の中の EXE で、今の EXE を置き換えます。<code>config.json</code>（自分の設定）は残してください。</li>
+          <li><strong>版を上げるとき：</strong>v1.0.5 からは、起動時のお知らせで「はい」を押せば入れ替わります。<br>手で入れ替えるときは、終了してから、新しい ZIP の中の EXE で今の EXE を置き換えます。<code>config.json</code>（自分の設定）は残してください。</li>
+          <li><strong>自動更新ができなかった：</strong>Program Files など、書き換えに管理者の許可が要る場所に置いていると入れ替えられません。<br>そのときは、案内に従ってダウンロードのページを開き、手で入れ替えてください。今のバージョンはそのまま使えます。</li>
           <li><strong>警告が出る：</strong>SmartScreen やウイルス対策ソフトの警告が出ることがあります。配布元（このページと GitHub）を確かめてから実行してください。</li>
         </ol>
       </div>
